@@ -448,6 +448,7 @@ function zmanim(date) {
   const alotX = alot || new Date(netz - 72 * 60000);
   return [
     {k: "alot", n: "Alot hachahar", he: "עלות השחר", t: alotX},
+    {k: "tefilin", sh: "Talit & Tefilin", n: "Talit et Tefilin (michéyakir)", he: "זמן טלית ותפילין", t: z(101.5, true) || new Date(netz.getTime() - 45 * 60000)},
     {k: "netz", n: "Lever du soleil", he: "הנץ החמה", t: netz},
     {k: "chemaMga", sh: "Chéma (MGA)", n: "Fin du Chéma (Maguen Avraham)", he: "סוף זמן ק״ש מג״א", t: new Date(alotX.getTime() + 3 * hm)},
     {k: "chema", sh: "Chéma (Gra)", n: "Fin du Chéma (Gra)", he: "סוף זמן ק״ש", t: at(3)},
@@ -564,7 +565,7 @@ function horaires(){
       <div><div class="t">${civ.replace(/^./,c=>c.toUpperCase())}</div><div class="s">${hDateStr(i)}${i.names.length?" · "+esc(i.names.join(" · ")):""}</div></div>
       <button class="iconbtn" id="znext" aria-label="Jour suivant">›</button></div>
     <div class="zlist">${rows}</div>
-    <p class="note">Calcul astronomique pour ${esc(loc.name)} (${loc.lat}, ${loc.lon}). Heures « zmaniot » selon le Gra (lever à coucher), sauf mention Maguen Avraham (aube à la sortie des étoiles, 16,1°). Aube 16,1°, sortie des étoiles 8,5°. Les horaires peuvent différer d'une ou deux minutes de ceux de votre communauté. ${zDay?'<button class="linkbtn" id="ztoday">Revenir à aujourd\'hui</button>':""}</p>
+    <p class="note">Calcul astronomique pour ${esc(loc.name)} (${loc.lat}, ${loc.lon}). Heures « zmaniot » selon le Gra (lever à coucher), sauf mention Maguen Avraham (aube à la sortie des étoiles, 16,1°). Aube 16,1°, talit et tefilin 11,5°, sortie des étoiles 8,5°. Les horaires peuvent différer d'une ou deux minutes de ceux de votre communauté. ${zDay?'<button class="linkbtn" id="ztoday">Revenir à aujourd\'hui</button>':""}</p>
     <a class="row" href="#reglages"><span class="txt"><span class="t">Changer de ville</span><span class="s">Position actuelle : ${esc(loc.name)}</span></span><span class="go">›</span></a>
   </div>`;
   document.getElementById("zprev").onclick=()=>{zDay--;horaires()};
