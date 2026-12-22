@@ -1,17 +1,18 @@
 {
+  "envoye_le": "2026-12-22T22:35:16+01:00",
   "etat": {
-    "statut": "attente",
     "commentaire": "Départ prévu le lundi 4 janvier 2027 à 9h37.",
-    "maj": null,
-    "valeur": 1000,
-    "liquidites": 1000,
-    "pv_eur": 0,
-    "pv_pct": 0,
-    "indice_depart": null,
-    "indice_pct": 0,
     "ecart_pts": 0,
     "frais_total": 0,
-    "nb_ordres": 0
+    "indice_depart": null,
+    "indice_pct": 0,
+    "liquidites": 1000,
+    "maj": null,
+    "nb_ordres": 0,
+    "pv_eur": 0,
+    "pv_pct": 0,
+    "statut": "attente",
+    "valeur": 1000
   },
   "points": [],
   "positions": [],
