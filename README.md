@@ -8,6 +8,7 @@ Petites applications web personnelles, une par dossier, publiées sur GitHub Pag
 | `bedikot/` | Rappels des bedikot (7 jours propres), à ajouter sur l'écran d'accueil de l'iPhone | https://jonathanazoulay01-eng.github.io/Apps/bedikot/ |
 | `taches/` | Pour Jonathan : sa femme ajoute des choses à faire, qui arrivent dans la liste « À faire » de l'intranet Optical Santé | https://jonathanazoulay01-eng.github.io/Apps/taches/ |
 | `mitsvot/` | Mitsvot en jeu : apprentissage ludique des mitsvot (fiches, cartes, quiz, défi, trophées) | https://jonathanazoulay01-eng.github.io/Apps/mitsvot/ |
+| `portefeuille/` | Portefeuille fictif de 1 000 € (simulation, aucun ordre réel), comparé au MSCI World | https://jonathanazoulay01-eng.github.io/Apps/portefeuille/ |
 
 ## Bedikot
 
@@ -32,3 +33,13 @@ Petites applications web personnelles, une par dossier, publiées sur GitHub Pag
 - Page unique : `taches/index.html` (+ `sw.js`, `manifest.webmanifest`).
 - Base : Supabase de l'intranet (`nfhnkkohtudtlintiihu`), table `admin_todos` (colonne `ajoute_par = 'famille'`).
 - Aucun accès direct aux tables : 3 fonctions `famille_taches`, `famille_ajouter`, `famille_supprimer`, protégées par un code d'accès (stocké haché dans `famille_acces`).
+
+## Portefeuille fictif
+
+- Page unique : `portefeuille/index.html`. Elle relit `portefeuille/donnees.json` chaque minute.
+- Mise à jour : remplacer `donnees.json` et pousser sur `main`. Dates en ISO 8601 avec fuseau, montants et cours en nombres.
+- `etat` : `commentaire`, `maj`, `valeur`, `liquidites`, `pv_eur`, `pv_pct`, `ecart_pts`, `frais_total`.
+- `points` : `t`, `valeur`, `indice` (1 000 € placés sur IWDA.AS).
+- `positions` : `nom`, `valeur_eur`, `pv_pct`, `prix_achat`, `prix`, `devise`.
+- `ordres` : `t`, `sens`, `nom`, `montant_eur`, `prix`, `devise`, `raison`.
+- `rumeurs` : `t`, `cible`, `acquereur`, `statut`, `lecture`, `source`, `url`.

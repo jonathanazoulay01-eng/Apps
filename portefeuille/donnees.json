@@ -1,0 +1,20 @@
+{
+  "etat": {
+    "statut": "attente",
+    "commentaire": "Départ prévu le lundi 4 janvier 2027 à 9h37.",
+    "maj": null,
+    "valeur": 1000,
+    "liquidites": 1000,
+    "pv_eur": 0,
+    "pv_pct": 0,
+    "indice_depart": null,
+    "indice_pct": 0,
+    "ecart_pts": 0,
+    "frais_total": 0,
+    "nb_ordres": 0
+  },
+  "points": [],
+  "positions": [],
+  "ordres": [],
+  "rumeurs": []
+}

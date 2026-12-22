@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portefeuille fictif</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light;
+  --bg:#f9f9f9;--surface:#fff;--fg:#191919;--muted:#666;--line:#e7e7e7;--axis:#c2c2c2;
+  --serie:#257de0;--indice:#8a8a8a;--up:#006c10;--down:#c22f30}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#0b0b0b;--surface:#191919;--fg:#efefef;--muted:#9c9c9c;--line:#303030;--axis:#474747;
+  --serie:#338ced;--indice:#8a8a8a;--up:#53c556;--down:#eb6263}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:20px}
+main>*{min-width:0}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 10px}
+p{margin:0}
+a{color:inherit}
+.muted,.lab{color:var(--muted)}
+.lab{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.num{font-size:26px;font-weight:600;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:8px}
+.key i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:6px}
+#courbe{position:relative}
+#courbe svg{display:block;width:100%;touch-action:pan-y}
+#courbe text{font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:6px 9px;font-size:13px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:500;color:var(--muted);padding:6px 14px 6px 0;white-space:nowrap}
+td{border-top:1px solid var(--line);padding:8px 14px 8px 0;vertical-align:top;font-variant-numeric:tabular-nums}
+.r{text-align:right;white-space:nowrap}
+.w{min-width:220px}
+summary{cursor:pointer}
+li{margin:4px 0}
+</style>
+</head><body>
+<main>
+<header>
+  <h1>Portefeuille fictif de 1 000 €</h1>
+  <p id="commentaire"></p>
+  <p class="muted">Dernier passage : <span id="maj">—</span>. Argent fictif, aucun ordre réel.</p>
+  <p id="erreur" class="down" role="status"></p>
+</header>
+<section class="kpis" aria-label="Chiffres clés">
+  <div class="card"><div class="lab">Valeur totale</div><div class="num" id="valeur">—</div></div>
+  <div class="card"><div class="lab">Gain ou perte depuis le départ</div><div class="num" id="pv_eur">—</div><div id="pv_pct"></div></div>
+  <div class="card"><div class="lab">Écart avec le MSCI World, en points</div><div class="num" id="ecart_pts">—</div></div>
+  <div class="card"><div class="lab">Liquidités</div><div class="num" id="liquidites">—</div></div>
+  <div class="card"><div class="lab">Frais simulés cumulés</div><div class="num" id="frais_total">—</div></div>
+</section>
+<section class="card">
+  <h2>Valeur heure par heure</h2>
+  <div class="key"><span><i style="background:var(--serie)"></i>Portefeuille</span><span><i style="background:var(--indice)"></i>1 000 € sur le MSCI World</span></div>
+  <div id="courbe"></div>
+  <details id="releves" hidden><summary>Voir les relevés</summary><div class="scroll" id="points"></div></details>
+</section>
+<section class="card"><h2>Positions ouvertes</h2><div class="scroll" id="positions"></div></section>
+<section class="card"><h2>Rachats et rumeurs suivis</h2><div class="scroll" id="rumeurs"></div></section>
+<section class="card"><h2>Achats et ventes</h2><div class="scroll" id="ordres"></div></section>
+<details><summary>Règles du jeu</summary><ul>
+  <li>Un passage par heure, de 9h37 à 21h37 (heure de Paris), du 4 au 8 janvier 2027. Un passage peut ne rien acheter ni vendre.</li>
+  <li>Style offensif : 3 à 5 actions, 35 % maximum par action, 4 ordres maximum par passage. Vente si une action perd 4 % ou plus depuis l'achat ; entre deux passages, la perte peut dépasser ce seuil.</li>
+  <li>Pas d'effet de levier, pas de vente à découvert. Actions cotées en Europe et aux États-Unis, seulement quand leur Bourse est ouverte.</li>
+  <li>Frais simulés de 0,25 % par ordre. Impôts et taxes sur les transactions non comptés.</li>
+  <li>Les cours peuvent avoir environ 15 minutes de retard. Une rumeur n'est pas un fait : 20 % maximum du portefeuille au total sur des rumeurs non confirmées.</li>
+</ul></details>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const eur = (v) => new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR'}).format(v);
+const num = (v) => new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2}).format(v);
+const pct = (v) => num(v) + ' %';
+const signe = (f) => (v) => (v > 0 ? '+' : '') + f(v);
+const couleur = (v) => v > 0 ? 'up' : v < 0 ? 'down' : '';
+const dateParis = (t, options) => {
+  const d = new Date(t);
+  return isNaN(d) ? '—' : new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', ...options}).format(d);
+};
+const quand = (t) => dateParis(t, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+const recent = (a, b) => new Date(b.t) - new Date(a.t);
+
+function element(nom, texte, classe) {
+  const e = document.createElement(nom);
+  if (texte != null) e.textContent = texte;
+  if (classe) e.className = classe;
+  return e;
+}
+
+function champ(id, valeur, format, colore) {
+  $(id).textContent = valeur == null ? '—' : format(valeur);
+  if (colore) {
+    $(id).classList.toggle('up', valeur > 0);
+    $(id).classList.toggle('down', valeur < 0);
+  }
+}
+
+function lienSource(texte, ligne) {
+  if (!/^https?:\/\//.test(ligne.url || '')) return texte;
+  const a = element('a', texte || 'Lien');
+  a.href = ligne.url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  return a;
+}
+
+// colonnes : [titre, clé, format(valeur, ligne), classe, classe selon la valeur]
+function tableau(id, lignes, colonnes, vide) {
+  if (!lignes.length) {
+    $(id).replaceChildren(element('p', vide, 'muted'));
+    return;
+  }
+  const table = element('table');
+  const entete = table.createTHead().insertRow();
+  for (const [titre, , , classe] of colonnes) entete.append(element('th', titre, classe));
+  const corps = table.createTBody();
+  for (const ligne of lignes) {
+    const tr = corps.insertRow();
+    for (const [, cle, format, classe, selonValeur] of colonnes) {
+      const v = ligne[cle];
+      const td = element('td', null, [classe, selonValeur && selonValeur(v)].filter(Boolean).join(' '));
+      td.append(v == null ? '—' : format ? format(v, ligne) : String(v));
+      tr.append(td);
+    }
+  }
+  $(id).replaceChildren(table);
+}
+
+function svg(nom, attributs, parent) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', nom);
+  for (const [k, v] of Object.entries(attributs)) e.setAttribute(k, v);
+  parent.append(e);
+  return e;
+}
+
+function graduations(min, max, nombre) {
+  const brut = (max - min) / nombre;
+  const base = 10 ** Math.floor(Math.log10(brut));
+  const pas = [1, 2, 5, 10].map((m) => m * base).find((p) => p >= brut);
+  const valeurs = [];
+  for (let v = Math.ceil(min / pas) * pas; v <= max; v += pas) valeurs.push(v);
+  return valeurs;
+}
+
+function courbe(points) {
+  const zone = $('courbe');
+  zone.replaceChildren();
+  if (!points.length) {
+    zone.append(element('p', 'La courbe démarre au premier passage.', 'muted'));
+    return;
+  }
+  const L = zone.clientWidth, H = 260, gauche = 62, droite = 12, haut = 10, bas = 26;
+  const valeurs = [1000, ...points.flatMap((p) => [p.valeur, p.indice]).filter((v) => v != null)];
+  const marge = Math.max(2, (Math.max(...valeurs) - Math.min(...valeurs)) * 0.12);
+  const min = Math.min(...valeurs) - marge, max = Math.max(...valeurs) + marge;
+  const pasX = (L - gauche - droite) / Math.max(1, points.length - 1);
+  const x = (i) => gauche + i * pasX;
+  const y = (v) => haut + (max - v) / (max - min) * (H - haut - bas);
+
+  const s = svg('svg', {viewBox: `0 0 ${L} ${H}`, height: H, role: 'img', tabindex: 0,
+    'aria-label': 'Valeur du portefeuille comparée à 1 000 € placés sur le MSCI World. Flèches gauche et droite pour parcourir les relevés.'}, zone);
+  for (const v of graduations(min, max, 4)) {
+    svg('line', {x1: gauche, x2: L - droite, y1: y(v), y2: y(v), style: 'stroke:var(--line)'}, s);
+    svg('text', {x: gauche - 8, y: y(v) + 4, 'text-anchor': 'end'}, s).textContent = num(v) + ' €';
+  }
+  let jour = '';
+  points.forEach((p, i) => {
+    const j = dateParis(p.t, {weekday: 'short'});
+    if (j === jour) return;
+    jour = j;
+    svg('text', {x: x(i), y: H - 6, 'text-anchor': i === points.length - 1 && i > 0 ? 'end' : 'start'}, s).textContent = j;
+  });
+  for (const [cle, trait] of [['indice', 'var(--indice)'], ['valeur', 'var(--serie)']]) {
+    let d = '', dernier = -1;
+    points.forEach((p, i) => {
+      if (p[cle] == null) return;
+      d += (dernier === i - 1 && dernier >= 0 ? 'L' : 'M') + x(i) + ' ' + y(p[cle]);
+      dernier = i;
+    });
+    if (dernier < 0) continue;
+    svg('path', {d, style: `fill:none;stroke:${trait};stroke-width:2;stroke-linejoin:round;stroke-linecap:round`}, s);
+    svg('circle', {cx: x(dernier), cy: y(points[dernier][cle]), r: 4, style: `fill:${trait};stroke:var(--surface);stroke-width:2`}, s);
+  }
+
+  const repere = svg('line', {y1: haut, y2: H - bas, style: 'stroke:var(--axis);display:none'}, s);
+  const bulle = element('div', null, 'tip');
+  bulle.hidden = true;
+  zone.append(bulle);
+  let actif = points.length - 1;
+  const montrer = (i) => {
+    actif = Math.max(0, Math.min(points.length - 1, i));
+    const p = points[actif];
+    const montant = (v) => v == null ? '—' : eur(v);
+    bulle.replaceChildren(element('div', quand(p.t), 'muted'),
+      element('div', 'Portefeuille : ' + montant(p.valeur)), element('div', 'MSCI World : ' + montant(p.indice)));
+    bulle.hidden = false;
+    const aDroite = x(actif) + 10;
+    bulle.style.left = Math.max(0, aDroite + bulle.offsetWidth > L ? x(actif) - 10 - bulle.offsetWidth : aDroite) + 'px';
+    repere.setAttribute('x1', x(actif));
+    repere.setAttribute('x2', x(actif));
+    repere.style.display = '';
+  };
+  const cacher = () => { bulle.hidden = true; repere.style.display = 'none'; };
+  const pointer = (ev) => montrer(Math.round((ev.clientX - s.getBoundingClientRect().left - gauche) / pasX));
+  s.addEventListener('pointermove', pointer);
+  s.addEventListener('pointerdown', pointer);
+  s.addEventListener('pointerleave', cacher);
+  s.addEventListener('focus', () => montrer(actif));
+  s.addEventListener('blur', cacher);
+  s.addEventListener('keydown', (ev) => {
+    const sens = {ArrowLeft: -1, ArrowRight: 1}[ev.key];
+    if (!sens) return;
+    ev.preventDefault();
+    montrer(actif + sens);
+  });
+}
+
+let points = [];
+function afficher(d) {
+  const e = d.etat;
+  $('commentaire').textContent = e.commentaire || '';
+  champ('maj', e.maj, quand);
+  champ('valeur', e.valeur, eur);
+  champ('liquidites', e.liquidites, eur);
+  champ('frais_total', e.frais_total, eur);
+  champ('pv_eur', e.pv_eur, signe(eur), true);
+  champ('pv_pct', e.pv_pct, signe(pct), true);
+  champ('ecart_pts', e.ecart_pts, signe(num), true);
+  points = [...d.points].sort((a, b) => new Date(a.t) - new Date(b.t));
+  courbe(points);
+  $('releves').hidden = !points.length;
+  tableau('points', [...points].reverse(), [['Quand', 't', quand], ['Portefeuille', 'valeur', eur, 'r'], ['MSCI World', 'indice', eur, 'r']], '');
+  tableau('positions', [...d.positions].sort((a, b) => b.valeur_eur - a.valeur_eur), [
+    ['Action', 'nom'], ['Valeur', 'valeur_eur', eur, 'r'], ['Gain ou perte', 'pv_pct', signe(pct), 'r', couleur],
+    ['Achat', 'prix_achat', num, 'r'], ['Cours', 'prix', num, 'r'], ['Devise', 'devise']], 'Aucune position pour le moment.');
+  tableau('rumeurs', [...d.rumeurs].sort(recent), [
+    ['Quand', 't', quand], ['Cible', 'cible'], ['Acquéreur', 'acquereur'], ['Statut', 'statut'],
+    ['Lecture et décision', 'lecture', null, 'w'], ['Source', 'source', lienSource]], 'La veille commence au premier passage.');
+  tableau('ordres', [...d.ordres].sort(recent), [
+    ['Quand', 't', quand], ['Ordre', 'sens'], ['Action', 'nom'], ['Montant', 'montant_eur', eur, 'r'],
+    ['Cours', 'prix', (v, o) => num(v) + ' ' + (o.devise || ''), 'r'], ['Raison', 'raison', null, 'w']], 'Aucun ordre pour le moment.');
+}
+
+let dernierTexte = '';
+async function charger() {
+  try {
+    // Le paramètre évite la copie gardée environ 10 minutes par GitHub Pages.
+    const r = await fetch('donnees.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const texte = await r.text();
+    if (texte !== dernierTexte) {
+      afficher(JSON.parse(texte));
+      dernierTexte = texte;
+    }
+    $('erreur').textContent = '';
+  } catch (e) {
+    console.error(e);
+    $('erreur').textContent = dernierTexte ? 'Mise à jour impossible : derniers chiffres reçus affichés.' : 'Chargement des données impossible.';
+  }
+}
+charger();
+setInterval(charger, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) charger(); });
+let largeur = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; if (dernierTexte) courbe(points); } });
+</script>
+</body></html>
