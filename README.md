@@ -9,6 +9,7 @@ Petites applications web personnelles, une par dossier, publiées sur GitHub Pag
 | `taches/` | Pour Jonathan : sa femme ajoute des choses à faire, qui arrivent dans la liste « À faire » de l'intranet Optical Santé | https://jonathanazoulay01-eng.github.io/Apps/taches/ |
 | `mitsvot/` | Mitsvot en jeu : apprentissage ludique des mitsvot (fiches, cartes, quiz, défi, trophées) | https://jonathanazoulay01-eng.github.io/Apps/mitsvot/ |
 | `portefeuille/` | Portefeuille fictif de 1 000 € (simulation, aucun ordre réel), comparé au MSCI World | https://jonathanazoulay01-eng.github.io/Apps/portefeuille/ |
+| `sniper/` | Longue Portée : jeu de sniper en 3D, à ajouter sur l'écran d'accueil pour jouer en plein écran | https://jonathanazoulay01-eng.github.io/Apps/sniper/ |
 
 ## Bedikot
 
@@ -43,3 +44,10 @@ Petites applications web personnelles, une par dossier, publiées sur GitHub Pag
 - `positions` : `nom`, `valeur_eur`, `pv_pct`, `prix_achat`, `prix`, `devise`.
 - `ordres` : `t`, `sens`, `nom`, `montant_eur`, `prix`, `devise`, `raison`.
 - `rumeurs` : `t`, `cible`, `acquereur`, `statut`, `lecture`, `source`, `url`.
+
+## Longue Portée (sniper)
+
+- Page : `sniper/index.html`, modules dans `sniper/js/`, three.js dans `sniper/lib/`, sans étape de build.
+- `sniper/sw.js` garde le jeu hors ligne. Changer `V` quand une image, un son ou une texture change.
+- Parties enregistrées dans le navigateur (localStorage, clé `longue-portee-1`).
+- Textures, ciels et modèles : Poly Haven (CC0). Moteur : three.js (MIT).
